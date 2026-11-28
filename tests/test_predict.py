@@ -4,6 +4,7 @@ import pytest
 from src.data import load_data, split_data, FEATURE_COLUMNS
 from src.predict import load_model, prepare_input, predict
 
+pytestmark = pytest.mark.integration
 
 @pytest.fixture
 def sample():

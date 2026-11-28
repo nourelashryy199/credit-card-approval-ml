@@ -25,14 +25,14 @@ def payload():
         "feature_13": 202
     }
 
-
+@pytest.mark.unit
 def test_root_endpoint():
     response = client.get("/")
 
     assert response.status_code == 200
     assert response.json()["version"] == "1.0.0"
 
-
+@pytest.mark.integration
 def test_health_endpoint():
     response = client.get("/health")
 
@@ -42,7 +42,7 @@ def test_health_endpoint():
         "model_loaded": True
     }
 
-
+@pytest.mark.integration
 def test_prediction_endpoint(payload):
     response = client.post("/predict", json=payload)
 
@@ -56,7 +56,7 @@ def test_prediction_endpoint(payload):
         0.9183000079536853
     )
 
-
+@pytest.mark.integration
 def test_prediction_probabilities(payload):
     response = client.post("/predict", json=payload)
 
@@ -67,7 +67,7 @@ def test_prediction_probabilities(payload):
     assert result["approval_probability"] + \
         result["rejection_probability"] == pytest.approx(1.0)
 
-
+@pytest.mark.unit
 def test_missing_feature(payload):
     payload.pop("feature_02")
 
@@ -75,7 +75,7 @@ def test_missing_feature(payload):
 
     assert response.status_code == 422
 
-
+@pytest.mark.unit
 def test_unexpected_feature(payload):
     payload["unknown_feature"] = 10
 
@@ -83,7 +83,7 @@ def test_unexpected_feature(payload):
 
     assert response.status_code == 422
 
-
+@pytest.mark.unit
 def test_invalid_numerical_value(payload):
     payload["feature_02"] = "invalid"
 
@@ -91,7 +91,7 @@ def test_invalid_numerical_value(payload):
 
     assert response.status_code == 422
 
-
+@pytest.mark.integration
 def test_null_numerical_value(payload):
     payload["feature_02"] = None
 
@@ -99,7 +99,7 @@ def test_null_numerical_value(payload):
 
     assert response.status_code == 200
 
-
+@pytest.mark.integration
 def test_null_categorical_value(payload):
     payload["feature_06"] = None
 
@@ -107,7 +107,7 @@ def test_null_categorical_value(payload):
 
     assert response.status_code == 200
 
-
+@pytest.mark.integration
 def test_unknown_category(payload):
     payload["feature_06"] = "unseen_category"
 
@@ -115,7 +115,7 @@ def test_unknown_category(payload):
 
     assert response.status_code == 200
 
-
+@pytest.mark.unit
 def test_unavailable_model(payload, monkeypatch):
     def unavailable(*args, **kwargs):
         raise FileNotFoundError("Model unavailable")
@@ -130,7 +130,7 @@ def test_unavailable_model(payload, monkeypatch):
     assert health_response.json()["model_loaded"] is False
     assert prediction_response.status_code == 503
 
-
+@pytest.mark.unit
 def test_internal_prediction_error(payload, monkeypatch):
     def failed_prediction(*args, **kwargs):
         raise RuntimeError("Simulated inference failure")

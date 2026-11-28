@@ -5,6 +5,8 @@ from src.data import load_data, split_data
 from src.train import train_model
 from src.evaluate import evaluate_model
 
+pytestmark = pytest.mark.integration
+
 
 @pytest.fixture(scope="module")
 def evaluation_results():

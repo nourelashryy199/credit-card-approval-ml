@@ -15,14 +15,14 @@ def trained_model():
 
     return train_model(X_dev, y_dev), X_dev
 
-
+@pytest.mark.unit
 def test_pipeline_structure():
     model = build_model()
 
     assert isinstance(model, Pipeline)
     assert list(model.named_steps) == ["preprocessor", "model"]
 
-
+@pytest.mark.unit
 def test_classifier_type():
     model = build_model()
 
@@ -31,7 +31,7 @@ def test_classifier_type():
         GradientBoostingClassifier
     )
 
-
+@pytest.mark.unit
 def test_configured_hyperparameters():
     model = build_model()
 
@@ -41,14 +41,14 @@ def test_configured_hyperparameters():
     for parameter, value in expected.items():
         assert actual[parameter] == value
 
-
+@pytest.mark.integration
 def test_model_training(trained_model):
     model, _ = trained_model
 
     assert hasattr(model.named_steps["model"], "classes_")
     assert set(model.classes_) == {0, 1}
 
-
+@pytest.mark.integration
 def test_prediction_shape(trained_model):
     model, X_dev = trained_model
 
@@ -57,7 +57,7 @@ def test_prediction_shape(trained_model):
     assert predictions.shape == (len(X_dev),)
     assert set(predictions).issubset({0, 1})
 
-
+@pytest.mark.integration
 def test_probability_validity(trained_model):
     model, X_dev = trained_model
 
@@ -67,7 +67,7 @@ def test_probability_validity(trained_model):
     assert np.all((probabilities >= 0) & (probabilities <= 1))
     assert np.allclose(probabilities.sum(axis=1), 1.0)
 
-
+@pytest.mark.integration
 def test_model_persistence(trained_model, tmp_path):
     model, X_dev = trained_model
 

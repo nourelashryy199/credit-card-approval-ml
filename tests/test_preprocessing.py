@@ -5,6 +5,8 @@ from scipy.sparse import issparse
 from src.data import load_data, split_data
 from src.preprocessing import build_preprocessor
 
+pytestmark = pytest.mark.integration
+
 
 @pytest.fixture(scope="module")
 def prepared_data():
