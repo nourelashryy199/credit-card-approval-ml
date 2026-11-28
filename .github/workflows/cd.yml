@@ -1,0 +1,88 @@
+name: Continuous Delivery
+
+on:
+  workflow_run:
+    workflows: ["Continuous Integration"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build and publish Docker images
+
+    if: >
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout validated commit
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Authenticate with Docker Hub
+        run: |
+          echo "$DOCKERHUB_TOKEN" | docker login \
+            -u "$DOCKERHUB_USERNAME" --password-stdin
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Retrieve trained model
+        run: |
+          mkdir -p artifacts
+
+          docker pull --platform linux/arm64 \
+            nourelashry1999/credit-approval-backend@sha256:bb8b20a018adc0169eaddb8fa936aaf14ce391e420cf87ca1038f875da441794
+
+          docker create --platform linux/arm64 \
+            --name model-extraction \
+            nourelashry1999/credit-approval-backend@sha256:bb8b20a018adc0169eaddb8fa936aaf14ce391e420cf87ca1038f875da441794
+
+          docker cp \
+            model-extraction:/app/artifacts/credit_approval_pipeline.joblib \
+            artifacts/credit_approval_pipeline.joblib
+
+          docker rm model-extraction
+
+      - name: Verify model integrity
+        run: |
+          echo "b46eaa0ea1b4e83098151f72666fcb726a0ed883bbf79211f4811fa6ce1f3fdd  artifacts/credit_approval_pipeline.joblib" | sha256sum -c -
+
+      - name: Set up ARM64 emulation
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and publish backend
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.backend
+          platforms: linux/arm64
+          push: true
+          tags: |
+            nourelashry1999/credit-approval-backend:latest
+            nourelashry1999/credit-approval-backend:${{ github.event.workflow_run.head_sha }}
+
+      - name: Build and publish frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.frontend
+          platforms: linux/arm64
+          push: true
+          tags: |
+            nourelashry1999/credit-approval-frontend:latest
+            nourelashry1999/credit-approval-frontend:${{ github.event.workflow_run.head_sha }}
