@@ -48,6 +48,7 @@ graphql-relay==3.2.0
 gunicorn==26.2.0
 h11==0.16.0
 httpcore==1.0.9
+httptools==0.9.0
 httpx==0.29.0
 huey==3.5.4
 idna==3.20
@@ -160,10 +161,13 @@ tzdata==2026.6
 uri-template==1.3.0
 urllib3==2.8.0
 uvicorn==0.55.0
+uvloop==0.23.0
+watchfiles==1.3.0
 wcwidth==0.9.5
 webcolors==25.10.0
 webencodings==0.6.1
 websocket-client==1.9.2
+websockets==17.4
 Werkzeug==3.1.9
 yarl==1.25.1
 zipp==4.1.2

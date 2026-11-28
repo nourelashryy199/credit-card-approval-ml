@@ -2,6 +2,7 @@ from functools import lru_cache
 
 import joblib
 import pandas as pd
+import numpy as np
 
 from src.data import (
     PROJECT_ROOT,
@@ -26,6 +27,7 @@ def load_model():
 
 def prepare_input(features):
     """Validate and prepare a single applicant's features."""
+
     missing = set(FEATURE_COLUMNS) - set(features)
     unexpected = set(features) - set(FEATURE_COLUMNS)
 
@@ -36,12 +38,22 @@ def prepare_input(features):
         raise ValueError(f"Unexpected features: {sorted(unexpected)}")
 
     df = pd.DataFrame([features], columns=FEATURE_COLUMNS)
-    df = df.replace("?", float("nan"))
+    df = df.replace("?", np.nan)
 
-    for feature in NUMERICAL_FEATURES:
-        df[feature] = pd.to_numeric(
-            df[feature], errors="raise"
-        ).astype("float64")
+    for feature in FEATURE_COLUMNS:
+        if feature in NUMERICAL_FEATURES:
+            df[feature] = pd.to_numeric(
+                df[feature], errors="raise"
+            ).astype("float64")
+
+            if np.isinf(df[feature]).any():
+                raise ValueError(f"Infinite value in {feature}")
+
+        else:
+            df[feature] = df[feature].astype(object)
+            df[feature] = df[feature].where(
+                df[feature].notna(), np.nan
+            )
 
     return df
 

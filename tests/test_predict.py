@@ -100,3 +100,10 @@ def test_unknown_category(sample):
     result = predict(sample)
 
     assert result["prediction"] in {0, 1}
+
+def test_missing_categorical_value(sample):
+    sample["feature_06"] = None
+
+    result = predict(sample)
+
+    assert result["prediction"] in {0, 1}
