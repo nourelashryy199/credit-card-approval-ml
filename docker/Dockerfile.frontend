@@ -1,0 +1,28 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    GRADIO_SERVER_NAME=0.0.0.0 \
+    GRADIO_SERVER_PORT=7860 \
+    GRADIO_ANALYTICS_ENABLED=False \
+    API_URL=http://backend:8001
+
+WORKDIR /app
+
+COPY requirements-frontend.txt .
+
+RUN pip install --no-cache-dir -r requirements-frontend.txt
+
+COPY app/__init__.py app/frontend.py ./app/
+
+RUN useradd --create-home appuser
+
+USER appuser
+
+EXPOSE 7860
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7860/', timeout=3)"
+
+CMD ["python", "-m", "app.frontend"]

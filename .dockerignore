@@ -1,0 +1,55 @@
+# Git
+.git/
+.gitignore
+
+# Python environments
+.venv/
+venv/
+env/
+
+# Python cache
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+.pytest_cache/
+
+# Jupyter notebooks
+notebooks/
+**/.ipynb_checkpoints/
+
+# Datasets
+data/
+
+# Experiment tracking
+mlruns/
+mlartifacts/
+mlflow.db
+mlflow.db-*
+
+# Model artifacts (retain deployment model only)
+artifacts/*
+!artifacts/credit_approval_pipeline.joblib
+
+# Tests
+tests/
+.coverage
+htmlcov/
+
+# Secrets and credentials
+.env
+.env.*
+**/*.pem
+**/*.key
+.aws/
+
+# IDE and operating system files
+.vscode/
+.idea/
+**/.DS_Store
+
+# Documentation
+README.md
+
+# Development dependencies
+requirements-lock.txt
+requirements.txt
